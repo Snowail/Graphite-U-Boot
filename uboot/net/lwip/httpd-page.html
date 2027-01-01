@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PonWrt Graphite · U-Boot Recovery</title>
+<style>
+:root{color-scheme:dark;--bg:#101113;--surface:#17191c;--line:#2a2d31;--fg:#e7e9ec;--muted:#9298a0;--green:#7eaf97;--dim:#b4b9c2;--amber:#c1a375}
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--fg);background:var(--bg)}main{max-width:1140px;margin:auto;padding:30px 42px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.head{padding-bottom:23px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.mark{width:38px;height:38px;border:1px solid #3b4046;border-radius:10px;display:grid;place-items:center}.brand b{font-size:19px;letter-spacing:-.5px;display:block}.sub{font-size:11px;letter-spacing:1.6px;color:var(--muted)}.label{font-size:12px;color:var(--muted)}.dot{display:inline-block;background:var(--green);width:8px;height:8px;border-radius:50%;margin-right:7px}.muted{color:var(--muted)}.btn{background:#24282d;color:var(--fg);border:1px solid #34393f;border-radius:7px;padding:9px 15px;font:inherit;cursor:pointer;white-space:nowrap}.primary{background:#8bb59f;border-color:#8bb59f;color:#152019;font-weight:600}.ghost{background:transparent}.danger{color:var(--amber)}.small{font-size:12px;padding:7px 10px}.tabs{display:flex;align-items:center;gap:7px;padding:21px 0}.tabs button{font-size:14px;border:0;background:transparent;padding:9px 18px;color:var(--muted);border-radius:7px}.tabs button.active{background:#272b30;color:var(--fg)}.tabs svg{width:17px;vertical-align:-3px;margin-right:6px}
+h1,h2,h3,p{margin:0}h1{font-size:28px;font-weight:600;letter-spacing:-.8px}h2{font-size:16px;font-weight:600}h3{font-size:14px;font-weight:600}.title{margin:1px 0 21px}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}.card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px;margin-bottom:16px}.step{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;border:1px solid #383e44;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.section-head{display:flex;gap:11px;align-items:center;margin-bottom:14px}.section-head .right{margin-left:auto}.tiny{font-size:12px;color:var(--muted)}.badge{border:1px solid #33473e;background:#21312a;color:#a0c2ae;padding:3px 8px;border-radius:5px;font-size:11px;white-space:nowrap}.form-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:9px}input[type=text]{font:13px ui-monospace,Consolas,monospace;background:#111315;border:1px solid #33383e;border-radius:7px;padding:10px 11px;color:var(--fg);width:100%;min-width:0}input::placeholder{color:#727981}.file{border:1px dashed #363b40;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:12px;margin-bottom:12px}.check{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;margin-top:12px}.check input{accent-color:var(--green);width:15px;height:15px}.rule{border-top:1px solid var(--line);margin:15px 0}.kv{display:flex;justify-content:space-between;gap:12px;margin:11px 0;font-size:12px}.kv>.muted{flex:0 0 auto;white-space:nowrap}.kv b{font-weight:500;text-align:right;min-width:0;overflow-wrap:anywhere}.m{font-family:ui-monospace,Consolas,monospace}.partition{margin-top:12px;padding:12px;background:#111315;border-radius:8px;border:1px solid #292d31}.partition .kv{margin:5px 0}.foot{margin-top:4px;display:flex;justify-content:space-between;color:#727981;font-size:11px}.line{height:4px;background:#2b2f34;border-radius:99px;margin:15px 0}.line:before{content:"";display:block;width:0%;height:4px;background:#809c8d;border-radius:99px}.dim{color:var(--dim)}svg{stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){main{padding:20px 16px}.grid{grid-template-columns:1fr}.brand b{font-size:17px}.form-row{grid-template-columns:1fr}.row{flex-wrap:wrap}.head{gap:15px}}
+
+[hidden]{display:none!important}button,select,input{font:inherit;color:inherit}button{background:#24282d;border:1px solid #34393f;border-radius:7px;padding:9px 15px;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #91bea7;outline-offset:2px}button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}input:not([type=checkbox]),select{font:13px ui-monospace,Consolas,monospace;color:var(--fg);background:#111315;border:1px solid #34393f;border-radius:7px;padding:10px 11px;min-width:0;max-width:100%}input[type=file]::file-selector-button{color:var(--fg);font:inherit;background:#2a2d31;border:0;border-radius:4px;margin-right:12px;padding:5px 9px}input[type=checkbox]{accent-color:var(--green)}.wide{width:100%}.stack{display:grid;gap:12px}.actions{margin-top:16px}label{display:block;margin:10px 0 5px}.inline-end{margin-top:14px;text-align:right}details{margin-top:14px}summary{cursor:pointer;color:var(--dim);padding:5px 0}hr{border:0;border-top:1px solid var(--line);margin:16px 0}.card p+button,.card label+button{margin-top:12px}.column,section,aside{min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,monospace;color:var(--dim);max-height:220px;overflow:auto}pre:empty{display:none}progress{width:100%;height:6px;accent-color:var(--green);margin-top:14px}#output,#transfer,#state,#safeReviewResult{overflow-wrap:anywhere}#transfer,#safeReviewResult{font-size:12px;color:var(--dim);margin-top:8px}#advanced .row>input{flex:1}#advanced button{max-width:100%}.tabs{overflow:auto}.tabs button{display:flex;align-items:center;gap:6px;white-space:nowrap}.tabs svg{height:17px;margin-right:0}.foot a{color:var(--muted)}.dot.off{background:#757a82}.badge.off{background:#24272b;border-color:#34393f;color:var(--muted)}.key{font-size:12px;color:var(--muted)}.partition:empty{display:none}@media(max-width:760px){.tabs{gap:2px}.tabs button{padding:8px 10px}.tabs svg{display:none}.card{padding:16px}.grid{gap:0}.foot{flex-wrap:wrap;gap:8px}.row.between{row-gap:10px}.section-head{flex-wrap:wrap}}
+</style></head><body><main><header class="row between head"><div class="brand"><div class="mark"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M4 12 12 4l8 8-8 8-8-8Z"/><path d="M8 12 12 8l4 4-4 4-4-4Z"/></svg></div><div><b>PonWrt Graphite</b><div class="sub">U-BOOT RECOVERY</div></div></div><div class="row"><span class="tiny"><i id="liveDot" class="dot off"></i><span id="liveLabel">—</span></span><button class="ghost small" id="language">English</button></div></header><nav class="tabs"><button data-tab="flash" class="active"><svg viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span data-t="flash">刷机</span></button><button data-tab="backup"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8m-8 4h5"/></svg><span data-t="backup">备份与恢复</span></button><button data-tab="advanced"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#17191c"/><circle cx="15" cy="12" r="2" fill="#17191c"/><circle cx="10" cy="17" r="2" fill="#17191c"/></svg><span data-t="advanced">高级操作</span></button></nav>
+<div class="row between title"><div><h1 id="pageTitle" data-t="safeTitle">恢复与安装</h1><p class="muted" id="pageLead" data-t="lead">保存设备备份，再选择对应机型的系统镜像。</p></div><button class="ghost" data-action="boot-production" data-t="bootSystem">启动现有系统</button></div>
+<div class="grid"><div class="column">
+<section id="flash">
+<article class="card"><div class="section-head"><span class="step">01</span><div><h2 data-t="backupDevice"></h2><p class="tiny" data-t="privateBackup"></p></div><span class="badge right off" id="layoutBadge">—</span></div>
+<div class="row between"><span class="muted" id="nandSummary">—</span><button id="goBackup" class="primary" data-t="fullBackup"></button></div><hr>
+<label class="key" for="safeBackupDigest" data-t="receipt"></label><div class="form-row"><input id="safeBackupDigest" maxlength="64" spellcheck="false" autocomplete="off" placeholder="SHA-256"><button id="compareBackup" data-t="compareBackup"></button></div><div class="tiny" aria-live="polite" id="digestResult"></div>
+<label class="check"><input id="safeSaved" type="checkbox"><span data-t="saved"></span></label></article>
+<article class="card"><div class="section-head"><span class="step">02</span><div><h2 data-t="review"></h2><p class="tiny" data-t="existingHint"></p></div></div>
+<label for="safeImage" class="key" data-t="image"></label><input class="wide" id="safeImage" type="file" accept=".bin,.itb">
+<label for="safeImageDigest" class="key" data-t="imageDigest"></label><input class="wide" id="safeImageDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="SHA-256">
+<label class="check"><input id="safeStandard" type="checkbox"><span data-t="standardVariant"></span></label>
+<hr><div class="row between"><span class="tiny" data-t="eraseOverlay"></span><button class="primary" id="reviewUpgrade" data-t="reviewUpgrade"></button></div></article>
+<article class="card"><div class="row between"><h2 data-t="firstReview"></h2></div><details><summary data-t="firstDetails"></summary><p class="tiny" data-t="noRebuild"></p><label class="check"><input id="safeOriginal" type="checkbox"><span data-t="savedOriginal"></span></label><button id="reviewFirst" data-t="reviewFirst"></button></details>
+<div id="safeReviewResult" role="status"></div></article>
+</section><section class="card" id="backup" hidden>
+<h2 data-t="fullBackup">Whole Flash backup</h2>
+<p class="muted" data-t="physicalExplain">Physical main-area data, bad blocks padded FF, no NAND OOB. Download and verify SHA-256 after saving.</p>
+<button id="safeBackupButton" class="primary" data-t="fullBackup">Whole Flash backup</button>
+<pre id="safeReceipt">—</pre>
+<hr><h3 data-t="legacyBackup">Manual target backup</h3>
+<label for="backupTarget" data-t="target">Target</label><select id="backupTarget" class="wide"></select>
+<p id="backupHint" class="muted"></p>
+<button id="backupButton" class="primary" data-t="download">Download backup</button>
+</section>
+<section class="card" id="advanced" hidden>
+<div class="row between"><h2 data-t="advanced">Advanced</h2><button data-action="reset" data-t="reboot"></button></div>
+<p class="muted" data-t="legacyRisk">Legacy manual operations bypass the v1 backup gate.</p>
+<details><summary data-t="legacyRecovery">Manual bootloader and system recovery</summary>
+<div id="bl2Section">
+<h2 data-t="bl2Title">Flash BL2</h2>
+<label for="preloader">preloader.bin / firstblock.bin</label>
+<div class="row"><input id="preloader" type="file" accept=".bin"><button id="bl2Button" data-t="uploadWrite">Upload and write</button></div>
+</div>
+<hr id="bootDivider">
+<div id="ubiSection">
+<h2 data-t="ubiOperations">UBI operations</h2>
+<div id="ubiManagement">
+<p data-t="firstInstall">For the first installation, rebuild UBI first. Rebuilding erases all data in UBI.</p>
+<button id="rebuildButton" class="danger" data-t="rebuild">Rebuild UBI</button>
+</div>
+<div id="boardDataSection">
+<h3 class="actions" data-t="boardData">Board data</h3>
+<div id="boardDataList" class="stack"></div>
+</div>
+<h3 class="actions" data-t="ubootTitle">Flash U-Boot</h3>
+<label for="uboot">bl31-uboot.fip</label>
+<div class="row"><input id="uboot" type="file" accept=".fip,.bin"><button id="ubootButton" data-t="uploadWrite">Upload and write</button></div>
+<h3 class="actions" data-t="install">Install system</h3>
+<label for="firmware">sysupgrade.bin / sysupgrade.itb</label>
+<div class="row"><input id="firmware" type="file" accept=".bin,.itb"><button id="flashButton" class="danger" data-t="uploadFlash">Upload and flash</button></div>
+</div>
+</details>
+<h3 data-t="ramBoot">RAM boot</h3>
+<div class="row"><input id="initramfs" type="file"><button id="bootButton" data-t="uploadBoot">Upload and boot</button></div>
+<details><summary data-t="partitionWrite">Write partition</summary>
+<div class="stack"><select id="writeTarget" class="wide"></select><input id="partitionImage" type="file"><button id="writeButton" class="danger" data-t="uploadWrite">Upload and write</button></div>
+</details>
+<details><summary data-t="restoreAll">Restore entire Flash</summary>
+<p class="muted" data-t="restoreAllHint">Restores a main-area .bin from offset 0, including bootloader and board data. Select the dump layout. Use a file without OOB data. The file must fit in Flash.</p>
+<select id="flashLayout" class="wide"><option value="physical" data-t="physicalDump">Physical offsets (Web backup)</option><option value="packed" data-t="packedDump">Packed data (skip bad blocks)</option></select>
+<div class="row"><input id="allFlashImage" type="file" accept=".bin"><button id="allFlashButton" class="danger" data-t="uploadWrite">Upload and write</button></div>
+</details>
+<details><summary data-t="clearBadBlocks">Clear bad block markers</summary>
+<p class="muted" data-t="clearBadBlocksHint">Erases the entire NAND chip including factory bad blocks. All data will be lost.</p>
+<button id="scrubButton" class="danger" data-t="clearBadBlocks">Clear bad block markers</button>
+</details>
+<details><summary data-t="environment">Environment</summary>
+<div class="row"><input id="envName" placeholder="ipaddr"><input id="envValue" placeholder="192.168.0.1"><button id="envButton" data-t="save">Save</button></div>
+</details>
+<details><summary data-t="console">Command console</summary>
+<div class="row"><input id="command" class="wide" placeholder="mtd list"><button id="commandButton" data-t="execute">Run</button><button data-action="exit" data-t="serial">Return to serial</button></div>
+</details>
+</section>
+</div><aside>
+<article class="card"><h2 data-t="deviceInfo"></h2><label class="key" data-t="model"></label><h3 id="model">—</h3><hr>
+<div class="kv"><span class="muted" data-t="soc"></span><b id="soc">—</b></div><div class="kv"><span class="muted">RAM / Flash</span><b id="memory">—</b></div><div class="kv"><span class="muted" data-t="version"></span><b id="version" class="m">—</b></div><div class="kv"><span class="muted" data-t="layoutTitle"></span><b id="layoutType">—</b></div><div class="partition" id="boardSummary"></div>
+<details><summary data-t="layoutDetails"></summary><pre id="safeLayout">—</pre></details><button class="ghost small" id="safeCheck" data-t="checkLayout"></button></article>
+<article class="card"><div class="row between"><h2 data-t="opStatus"></h2><span class="tiny" id="state" role="status">—</span></div><progress id="progress" max="100" value="0" hidden></progress><div id="transfer"></div><pre id="output"></pre><button id="cancel" hidden data-t="cancel"></button><div class="rule"></div><div class="kv"><span class="muted" data-t="host"></span><b id="host" class="m"></b></div></article>
+<article class="card"><h2>Graphite Flasher</h2><p class="tiny" style="margin-top:9px" data-t="flasher"></p><details><summary data-t="guide"></summary><p class="tiny" data-t="steps"></p></details></article>
+</aside></div><footer class="foot"><span>PonWrt Graphite · U-Boot Recovery</span><a href="https://github.com/pbs05/uboot-an758x" target="_blank" rel="noopener noreferrer">pbs05 / U-Boot ↗</a></footer></main>
+<script>
+'use strict';
+const words={
+zh:{bl2Title:'刷写 BL2',ubiOperations:'UBI 操作',firstInstall:'首次刷机需要先重建 UBI。重建会清空其中的全部数据。',boardData:'板级数据',ubootTitle:'刷写 U-Boot',model:'机型',version:'版本',flash:'刷机',backup:'备份',advanced:'高级',install:'刷写系统',uploadFlash:'上传并刷写',bootSystem:'启动系统',reboot:'重启',target:'目标',download:'下载备份',ramBoot:'内存启动',uploadBoot:'上传并启动',rebuild:'重建 UBI',partitionWrite:'分区写入',restoreAll:'恢复整片 Flash',physicalDump:'保留坏块偏移（网页备份）',packedDump:'跳过坏块（连续数据）',restoreAllHint:'从 Flash 开头恢复主数据 .bin，包含引导程序和板级数据。请选择备份的坏块布局，文件不能包含 OOB。文件不能超过 Flash 容量。',flashTooLarge:'文件超过 Flash 容量',clearBadBlocks:'清除坏块标记',clearBadBlocksHint:'擦除整片 NAND 闪存，包括出厂标记的坏块。所有数据将丢失。',scrubConfirm1:'此操作将清除所有坏块标记并擦除全部数据！\n\n点击"确定"后，请在 5 秒内再次点击按钮以确认。',scrubConfirm2:'再次点击以执行清除坏块操作！',uploadWrite:'上传并写入',environment:'环境变量',save:'保存',console:'命令控制台',execute:'执行',serial:'返回串口',cancel:'取消传输',idle:'就绪',upload:'上传中',downloadPhase:'下载中',queued:'等待执行',working:'正在处理',done:'完成',error:'操作失败',erase:'擦除中',create:'创建卷',ready:'上传完成','backup-ready':'备份已就绪',verify:'校验中',write:'写入中',waiting:'等待设备响应',busy:'设备正在处理其他操作',choose:'请选择文件',failed:'请求失败',cancelled:'传输已取消',whole:'整片 Flash',mtdHint:'MTD 备份为物理主数据，坏块填充 FF；NAND OOB 不包含在文件中。',volumeHint:'UBI 卷数据',taskChanged:'设备任务已变化，请刷新页面',network:'连接中断，请检查设备状态'},
+en:{bl2Title:'Flash BL2',ubiOperations:'UBI operations',firstInstall:'For the first installation, rebuild UBI first. Rebuilding erases all data in UBI.',boardData:'Board data',ubootTitle:'Flash U-Boot',model:'Model',version:'Version',flash:'Flash',backup:'Backup',advanced:'Advanced',install:'Install system',uploadFlash:'Upload and flash',bootSystem:'Boot system',reboot:'Reboot',target:'Target',download:'Download backup',ramBoot:'RAM boot',uploadBoot:'Upload and boot',rebuild:'Rebuild UBI',partitionWrite:'Write partition',restoreAll:'Restore entire Flash',physicalDump:'Physical offsets (Web backup)',packedDump:'Packed data (skip bad blocks)',restoreAllHint:'Restores a main-area .bin from offset 0, including bootloader and board data. Select the dump layout. Use a file without OOB data. The file must fit in Flash.',flashTooLarge:'File exceeds Flash capacity',clearBadBlocks:'Clear bad block markers',clearBadBlocksHint:'Erases the entire NAND chip including factory bad blocks. All data will be lost.',scrubConfirm1:'This will clear all bad block markers and erase all data!\n\nClick OK, then click the button again within 5 seconds to confirm.',scrubConfirm2:'Click again to execute scrub!',uploadWrite:'Upload and write',environment:'Environment',save:'Save',console:'Command console',execute:'Run',serial:'Return to serial',cancel:'Cancel transfer',idle:'Ready',upload:'Uploading',downloadPhase:'Downloading',queued:'Queued',working:'Working',done:'Complete',error:'Operation failed',erase:'Erasing',create:'Creating volumes',ready:'Upload complete','backup-ready':'Backup ready',verify:'Verifying',write:'Writing',waiting:'Waiting for device',busy:'Device is busy',choose:'Select a file',failed:'Request failed',cancelled:'Transfer cancelled',whole:'Entire Flash',mtdHint:'MTD backup contains physical main-area data with bad blocks padded with FF. NAND OOB is excluded.',volumeHint:'UBI volume data',taskChanged:'Device task changed; refresh the page',network:'Connection lost; check device status'}
+};
+Object.assign(words.zh,{standardVariant:'已确认本机为标准硬件版本',safeTitle:'恢复概览',safeNetwork:'请使用独立有线连接。备份含设备私密数据。',checkLayout:'检查布局',fullBackup:'整片闪存备份',review:'系统升级预检',verifyLocal:'将完整备份保存到电脑后，在本地独立核对 SHA-256。',receipt:'本地备份 SHA-256',saved:'备份已保存到电脑',imageDigest:'已核对的固件 SHA-256',reviewUpgrade:'预检系统升级',eraseOverlay:'系统安装会删除 rootfs_data 和配置。新 FIT 校验通过前保留旧 FIT，无法保证自动回滚。',firstReview:'首次刷机预检',savedOriginal:'已另行保存本机原始校准与身份分区',reviewFirst:'预检首次刷机',noRebuild:'重建会清除 UBI（含 FIP、校准与身份分区）。这里仅预检，不会重建。',flasher:'请用 Graphite Flasher 执行校验后的安装；旧版手动恢复位于高级。',legacyRisk:'旧版手动操作不经过 v1 备份检查。仅用于本机授权恢复。',legacyRecovery:'手动引导及系统恢复',legacyBackup:'手动分区备份',physicalExplain:'物理主区，坏块填充 FF，不含 NAND OOB。下载后请在电脑核对 SHA-256。',unsupported:'当前布局不支持安全流程',attached:'已附加 UBI',unattached:'未附加或未识别 UBI',supported:'布局已识别',preflightOk:'预检通过。请使用 Flasher 执行安装。',firstOk:'预检通过。首次重建功能尚未开放。',receiptRequired:'需先下载整片闪存，并核对本地 SHA-256。',digestMismatch:'SHA-256 不匹配。',confirmLegacy:'确认执行旧版手动写入？请先保存本机原始备份。',confirmUpgrade:'确认系统安装会删除 rootfs_data 和配置？',confirmFirst:'确认首次重建会清除全部 UBI，包括 FIP 和板载数据？'});
+Object.assign(words.en,{standardVariant:'This is the standard hardware variant (checked physically)',safeTitle:'Recovery overview',safeNetwork:'Use an isolated wired connection. Backups contain private device data.',checkLayout:'Check layout',fullBackup:'Whole Flash backup',review:'Upgrade preflight',verifyLocal:'Save the complete backup and independently verify its SHA-256 locally.',receipt:'Local backup SHA-256',saved:'Backup saved outside device',imageDigest:'Verified firmware SHA-256',reviewUpgrade:'Review system upgrade',eraseOverlay:'System installation erases rootfs_data and its settings. Automatic rollback is unavailable.',firstReview:'First-install preflight',savedOriginal:'Original board calibration and identity backups saved separately',reviewFirst:'Review first installation',noRebuild:'Rebuild erases UBI including FIP and board data. Review only; no automatic rebuild.',flasher:'Use Graphite Flasher for verified installation. Legacy manual recovery is under Advanced.',legacyRisk:'Legacy manual operations bypass the v1 backup gate. Use only for authorized recovery.',legacyRecovery:'Manual bootloader and system recovery',legacyBackup:'Manual target backup',physicalExplain:'Physical main-area data, bad blocks padded FF, no NAND OOB. Download and verify SHA-256 after saving.',unsupported:'Safe workflow unavailable for this layout',attached:'UBI attached',unattached:'UBI not attached or recognized',supported:'Layout recognized',preflightOk:'Preflight passed. Use Flasher to install.',firstOk:'Preflight passed. First-install rebuild is not enabled.',receiptRequired:'Download the complete Flash and verify its local SHA-256 first.',digestMismatch:'SHA-256 mismatch.',confirmLegacy:'Run legacy manual write? Save the original backups of this device first.',confirmUpgrade:'Confirm system installation erases rootfs_data and its settings?',confirmFirst:'Confirm a first-install rebuild erases all UBI including FIP and board data?'});
+Object.assign(words.zh,{lead:'先保存本机备份，再选择适用的系统镜像。',safeTitle:'恢复与安装',backup:'备份与恢复',advanced:'高级操作',bootSystem:'启动现有系统 ↗',backupDevice:'备份设备',privateBackup:'将整片闪存保存至电脑。',compareBackup:'核对',hashMatch:'与本次备份一致',hashMissing:'先下载本次备份，再输入本地文件的 SHA-256。',existingHint:'为已有 UBI 布局的标准版设备检查镜像。',image:'选择系统镜像（.itb / .bin）',firstDetails:'查看首次安装检查项',deviceInfo:'设备信息',soc:'芯片平台',layoutTitle:'存储布局',layoutDetails:'查看存储详情',opStatus:'操作状态',host:'恢复接口',guide:'查看使用说明',steps:'电脑通过网线直连光猫。打开刷机助手，选择恢复网卡，按提示保存备份并核对镜像。',eraseOverlay:'实际安装将清除旧系统配置。',reviewUpgrade:'校验镜像与布局 →',flasher:'在电脑上使用刷机助手完成备份、校验及安装。',live:'恢复模式 · 已连接',offline:'等待设备连接',backupLead:'下载设备数据，在电脑上保留独立副本。',advancedLead:'手动维护引导、分区与启动环境。',noRebuild:'首次迁移需要原机校准及身份备份。此处仅检查条件；重建 UBI 会清除引导和板级数据。'});
+Object.assign(words.en,{lead:'Save a backup, then select the image for your model.',safeTitle:'Recovery & installation',backup:'Backup & restore',bootSystem:'Boot current system ↗',backupDevice:'Back up device',privateBackup:'Save the entire Flash on your computer.',compareBackup:'Compare',hashMatch:'Matches this backup',hashMissing:'Download a backup and enter its local SHA-256.',existingHint:'Verify an image for standard hardware with an existing UBI layout.',image:'System image (.itb / .bin)',firstDetails:'Show installation checks',deviceInfo:'Device information',soc:'Chipset',layoutTitle:'Storage layout',layoutDetails:'Storage details',opStatus:'Operation status',host:'Recovery host',guide:'Instructions',steps:'Connect directly by Ethernet. Open the Flasher, select the maintenance adapter, then save the backup and verify the image.',eraseOverlay:'Installation clears existing settings.',reviewUpgrade:'Check image and layout →',live:'Recovery · connected',offline:'Waiting for device',backupLead:'Save a separate copy of the device data.',advancedLead:'Maintain boot stages, storage and the environment.'});
+let language=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en', localBusy=false, remoteBusy=true, activeXHR=null, targets=[], flashBytes=0, selectedTab='flash', rebooting=false;
+const el=id=>document.getElementById(id), t=key=>words[language][key]||key, text=(id,value)=>{el(id).textContent=value};
+function applyLanguage(){
+ document.documentElement.lang=language==='zh'?'zh-CN':'en';
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ text('language',language==='zh'?'English':'简体中文');catalog();
+}
+function shortVersion(value){const full=String(value||'');const release=full.match(/U-Boot\s+([0-9]{4}\.[0-9]{2}(?:-rc[0-9]+)?)(?:[^\s]*?-g([a-fA-F0-9]{7,40}))?/);if(!release)return full;const date=full.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{4}\b/);return 'U-Boot '+release[1]+(release[2]?' · '+release[2].slice(0,8):'')+(date?' · '+date[0]:'')}
+function bytes(n){return n>=1048576?(n/1048576).toFixed(1)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' B'}
+let safeDevice=null,safeStatus=null;
+text('host',location.host);
+function connected(ok){el('liveDot').classList.toggle('off',!ok);text('liveLabel',t(ok?'live':'offline'))}
+function updateHeading(){text('pageTitle',t(selectedTab==='flash'?'safeTitle':selectedTab));text('pageLead',t(selectedTab==='flash'?'lead':selectedTab+'Lead'))}
+function controls(){
+ document.querySelectorAll('button,input,select').forEach(e=>{e.disabled=localBusy||remoteBusy});
+ el('cancel').disabled=false;el('cancel').hidden=!activeXHR;
+ const supported=Boolean(safeDevice?.layout?.supported);
+ el('safeBackupButton').disabled=localBusy||remoteBusy||!supported;
+ el('goBackup').disabled=el('safeBackupButton').disabled;
+ el('reviewFirst').disabled=localBusy||remoteBusy||!supported;
+ el('reviewUpgrade').disabled=localBusy||remoteBusy||!safeDevice?.layout?.system_upgrade_ready;
+}
+function tab(name){selectedTab=name;updateHeading();['flash','backup','advanced'].forEach(n=>{el(n).hidden=n!==name;document.querySelector('[data-tab="'+n+'"]').classList.toggle('active',n===name)})}
+function hint(){const v=targets[Number(el('backupTarget').value)];text('backupHint',v?t(v.kind==='mtd'?'mtdHint':'volumeHint'):'')}
+function catalog(){
+ for(const id of ['backupTarget','writeTarget']){
+  const previous=el(id).value;el(id).replaceChildren();
+  targets.forEach((v,i)=>{
+   if(id==='writeTarget'&&v.whole)return;
+   const option=document.createElement('option');option.value=String(i);
+   option.textContent=(v.whole?t('whole'):v.name)+' · '+v.kind.toUpperCase()+' · '+bytes(v.size);
+   el(id).appendChild(option);
+  });
+  if([...el(id).options].some(o=>o.value===previous))el(id).value=previous;
+ }
+ hint();
+}
+function boardData(items){
+ const list=el('boardDataList');list.replaceChildren();
+ for(const item of items){
+  const block=document.createElement('div');
+  const label=document.createElement('label');label.textContent=item.target+' · '+item.kind.toUpperCase()+' · '+bytes(item.size);
+  const row=document.createElement('div');row.className='row';
+  const input=document.createElement('input');input.type='file';input.accept='.bin';
+  const button=document.createElement('button');button.dataset.t='uploadWrite';button.textContent=t('uploadWrite');
+  button.onclick=()=>run(async()=>{
+   if(!confirm(t('confirmLegacy')))return;
+ await task({operation:'flash-board-data',target:item.target,upload_id:await uploadFile(input)});
+  });
+  row.append(input,button);block.append(label,row);list.append(block);
+ }
+}
+async function request(url,options){
+ const r=await fetch(url,{cache:'no-store',...options});
+ const value=await r.json();
+ if(!r.ok)throw new Error(r.status===409?t('busy'):value.error||t('failed'));
+ return value;
+}
+async function refresh(){
+ const [d,s]=await Promise.all([request('/api/device'),request('/api/storage')]);targets=s.targets||[];
+ text('model',d.model);text('memory',bytes(d.ram_bytes)+' / '+bytes(d.flash_bytes));text('version',shortVersion(d.version));el('version').title=d.version||'';
+ flashBytes=d.flash_bytes;
+ const hasBl2=targets.some(v=>v.kind==='mtd'&&v.name==='bl2');
+ el('bl2Section').hidden=!hasBl2;el('ubiSection').hidden=!d.ubi;
+ el('bootDivider').hidden=!(hasBl2&&d.ubi);el('ubiManagement').hidden=!d.rebuild;
+ el('boardDataSection').hidden=!d.board_data.length;boardData(d.board_data);
+ catalog();await safeRefresh();
+}
+function status(s){connected(true);remoteBusy=s.busy;text('state',t(s.phase==='download'?'downloadPhase':s.phase));if(s.output)text('output',s.output);controls()}
+async function waitTask(id){
+ let misses=0;
+ for(;;){
+  await new Promise(resolve=>setTimeout(resolve,700));
+  let s;
+  try{s=await request('/api/task');misses=0}catch(e){text('state',t('waiting'));if(rebooting&&++misses>=3)return {};continue}
+  if(s.id!==id)throw new Error(t('taskChanged'));
+  status(s);
+  if(s.state==='done'){if(s.code)throw new Error(s.output||t('failed'));return s}
+ }
+}
+async function task(payload){
+ const s=await request('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ return waitTask(s.id);
+}
+function transfer(url,body,responseType,progressBase=0,progressTotal=0){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();activeXHR=xhr;controls();
+  const started=performance.now();el('progress').hidden=false;el('progress').value=0;
+  xhr.open(body?'POST':'GET',url);xhr.responseType=responseType;
+  const onprogress=e=>{
+   const loaded=progressBase+e.loaded;const total=progressTotal||(e.lengthComputable?e.total:0);const seconds=Math.max(.01,(performance.now()-started)/1000);
+   el('progress').value=total?100*loaded/total:0;
+   text('transfer',bytes(loaded)+(total?' / '+bytes(total)+' · '+Math.floor(100*loaded/total)+'%':'')+' · '+bytes(e.loaded/seconds)+'/s');
+  };
+  (body?xhr.upload:xhr).onprogress=onprogress;
+  xhr.onload=()=>{activeXHR=null;controls();if(xhr.status!==200){reject(new Error(xhr.status===409?t('busy'):t('failed')));return}resolve(xhr.response)};
+  xhr.onerror=()=>{activeXHR=null;controls();reject(new Error(t('network')))};
+  xhr.onabort=()=>{activeXHR=null;controls();reject(new Error(t('cancelled')))};
+  xhr.send(body||null);
+ });
+}
+async function uploadFile(input,url='/api/upload'){
+ const file=input.files[0];if(!file)throw new Error(t('choose'));
+ text('state',t('upload'));
+ const s=await transfer(url,file,'json');
+ return s.upload_id;
+}
+async function upload(id){return uploadFile(el(id))}
+async function run(fn){
+ if(localBusy||remoteBusy)return;
+ localBusy=true;rebooting=false;text('output','');text('transfer','');el('progress').hidden=true;controls();
+ try{await fn();if(!rebooting){text('state',t('done'));await refresh()}}
+ catch(e){rebooting=false;text('state',t('error'));text('output',e.message)}
+ finally{
+  localBusy=false;
+  try{remoteBusy=(await request('/api/v1/status')).busy}catch(e){remoteBusy=true}
+  controls();
+ }
+}
+function safeRender(){
+ const d=safeDevice?.layout;
+ connected(!!d);
+ el('layoutBadge').classList.toggle('off',!d?.supported);
+ text('layoutBadge',d?.supported?t('supported'):t('unsupported'));
+ text('soc',d?.soc||'—');text('nandSummary',d?.nand?'NAND · '+bytes(d.nand.bytes):'—');
+ text('layoutType',d?.ubi?(d.ubi.attached?t('attached'):t('unattached')):'—');
+ const box=el('boardSummary');box.replaceChildren();
+ if(d?.board_data?.length){const title=document.createElement('b');title.className='tiny';title.textContent=t('boardData');box.append(title);
+ for(const b of d.board_data){const row=document.createElement('div'),n=document.createElement('span'),v=document.createElement('b');row.className='kv';n.className='m';n.textContent=b.name.toUpperCase();v.textContent=b.actual?bytes(b.actual.used_bytes):'—';row.append(n,v);box.append(row)}}
+ if(!d){text('safeReceipt','—');text('safeLayout',t('unsupported'));controls();return}
+ const rows=[d.board+' / '+d.soc+' / '+d.variant,
+  (d.supported?t('supported'):t('unsupported'))+' · '+d.reason,
+  d.nand?bytes(d.nand.bytes)+' · page '+d.nand.page+' B · erase '+bytes(d.nand.erase):'—',
+  d.ubi?(d.ubi.attached?t('attached'):t('unattached'))+' · '+bytes(d.ubi.size):t('unattached')];
+ for(const b of d.board_data||[])rows.push(b.name+' · '+bytes(b.declared_size)+' · '+b.declared_type+(b.actual?' / '+bytes(b.actual.reserved_pebs*b.actual.usable_leb_size):' / —'));
+ text('safeLayout',rows.join('\n'));
+ if(safeStatus?.backup_id&&safeStatus.backup_sha256)text('safeReceipt',bytes(safeStatus.backup_size)+'\nSHA-256 '+safeStatus.backup_sha256);
+ else text('safeReceipt','—');
+ controls();
+}
+async function safeRefresh(){
+ try{safeDevice=await request('/api/v1/device');safeStatus=await request('/api/v1/status')}
+ catch(e){safeDevice=null;safeStatus=null}
+ safeRender();
+}
+function safeCommon(operation){return {operation,session_id:safeDevice.session_id,board:safeDevice.board,layout_id:safeDevice.layout_id}}
+function safePost(path,payload){return request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}
+async function safeWait(id){
+ for(let i=0;i<600;i++){
+  const s=await request('/api/v1/status');
+  if(s.id!==id)throw new Error(t('taskChanged'));
+  if(s.state==='done'){if(s.code)throw new Error(t('failed'));return s}
+  await new Promise(resolve=>setTimeout(resolve,500));
+ }
+ throw new Error(t('waiting'));
+}
+el('safeCheck').onclick=()=>run(safeRefresh);
+el('goBackup').onclick=()=>el('safeBackupButton').click();
+el('compareBackup').onclick=()=>{const h=el('safeBackupDigest').value.trim().toLowerCase();text('digestResult',t(!safeStatus?.backup_id?'hashMissing':h===safeStatus.backup_sha256?'hashMatch':'digestMismatch'))};
+el('safeBackupDigest').oninput=()=>text('digestResult','');
+el('safeBackupButton').onclick=()=>run(async()=>{
+ await safeRefresh();if(!safeDevice?.layout?.supported)throw new Error(t('unsupported'));
+ const q=await safePost('/api/v1/task',safeCommon('backup'));
+ const s=await safeWait(q.id),total=s.download_size;
+ if(s.download_id!==q.id||total!==safeDevice.layout.nand.bytes)throw new Error(t('failed'));
+ const segment=4*1024*1024,parts=[];
+ for(let offset=0;offset<total;offset+=segment){
+  const length=Math.min(segment,total-offset);
+  const blob=await transfer('/api/v1/download/'+s.download_id+'/'+offset+'/'+length,null,'blob',offset,total);
+  if(blob.size!==length)throw new Error(t('failed'));
+  parts.push(blob);
+ }
+ let receipt=await request('/api/v1/status');
+ for(let i=0;i<10&&receipt.busy;i++){await new Promise(r=>setTimeout(r,150));receipt=await request('/api/v1/status')}
+ if(receipt.busy||receipt.backup_id!==q.id||receipt.backup_size!==total||receipt.backup_streamed!==total||
+    receipt.code||!(/^[0-9a-f]{64}$/).test(receipt.backup_sha256))throw new Error(t('failed'));
+ const blob=new Blob(parts,{type:'application/octet-stream'}),link=document.createElement('a');
+ link.href=URL.createObjectURL(blob);link.download=safeDevice.board.replace(/[^a-z0-9-]/gi,'-')+'-physical-main-'+q.id+'.bin';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+ safeStatus=receipt;el('safeBackupDigest').value='';text('digestResult','');el('safeSaved').checked=false;el('safeOriginal').checked=false;
+ safeRender();
+});
+async function safeReceipt(operation,acknowledge){
+ await safeRefresh();
+ if(!safeDevice?.layout?.supported||!safeStatus?.backup_id||
+    !el('safeSaved').checked||el('safeBackupDigest').value.trim().toLowerCase()!==safeStatus.backup_sha256)
+   throw new Error(t('receiptRequired'));
+ return {...safeCommon(operation),backup_id:safeStatus.backup_id,backup_sha256:safeStatus.backup_sha256,backup_saved:1,acknowledge};
+}
+el('reviewFirst').onclick=()=>run(async()=>{
+ text('safeReviewResult','');
+ const payload=await safeReceipt('first-install-rebuild','erase-ubi-including-fip');
+ if(!el('safeOriginal').checked||!confirm(t('confirmFirst')))return;
+ payload.original_board_data_saved=1;
+ const s=await safePost('/api/v1/preflight',payload);
+ if(s.first_install_execute!==false||s.preflight_id!==0)throw new Error(t('failed'));
+ text('safeReviewResult',t('firstOk'));
+});
+el('reviewUpgrade').onclick=()=>run(async()=>{
+ text('safeReviewResult','');
+ const payload=await safeReceipt('system-upgrade','erase-rootfs-data');
+ if(!el('safeStandard').checked||!confirm(t('confirmUpgrade')))return;
+ payload.target_variant='standard';
+ const digest=el('safeImageDigest').value.trim().toLowerCase();
+ if(!/^[0-9a-f]{64}$/.test(digest))throw new Error(t('digestMismatch'));
+ payload.upload_id=await uploadFile(el('safeImage'));
+ const uploaded=await request('/api/v1/status');
+ if(uploaded.upload_id!==payload.upload_id||uploaded.upload_sha256!==digest)throw new Error(t('digestMismatch'));
+ payload.upload_sha256=digest;
+ const p=await safePost('/api/v1/preflight',payload);
+ if(!p.preflight_id)throw new Error(t('failed'));
+ text('safeReviewResult',t('preflightOk'));
+});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+el('language').onclick=()=>{
+ language=language==='zh'?'en':'zh';applyLanguage();updateHeading();safeRender();
+};
+el('cancel').onclick=()=>activeXHR?.abort();
+el('backupTarget').onchange=hint;
+el('bl2Button').onclick=()=>run(async()=>{
+ if(!confirm(t('confirmLegacy')))return;
+ await task({operation:'flash-bl2',upload_id:await upload('preloader')});
+});
+el('ubootButton').onclick=()=>run(async()=>{
+ if(!confirm(t('confirmLegacy')))return;
+ await task({operation:'flash-uboot',upload_id:await upload('uboot')});
+});
+el('flashButton').onclick=()=>run(async()=>{if(confirm(t('confirmLegacy'))&&confirm(t('confirmUpgrade')))await task({operation:'flash',upload_id:await upload('firmware')})});
+el('bootButton').onclick=()=>run(async()=>{const id=await upload('initramfs');rebooting=true;await task({operation:'boot-upload',upload_id:id})});
+el('writeButton').onclick=()=>run(async()=>{
+ const v=targets[Number(el('writeTarget').value)];if(!v)throw new Error(t('failed'));
+ if(!confirm(t('confirmLegacy')))return;
+ await task({operation:'write',kind:v.kind,target:v.name,upload_id:await upload('partitionImage')});
+});
+el('allFlashButton').onclick=()=>run(async()=>{
+ const file=el('allFlashImage').files[0];if(!file)throw new Error(t('choose'));
+ if(file.size>flashBytes)throw new Error(t('flashTooLarge'));
+ if(!confirm(t('confirmLegacy')))return;
+ await task({operation:'flash-all',layout:el('flashLayout').value,upload_id:await uploadFile(el('allFlashImage'),'/api/upload-all-flash')});
+});
+el('rebuildButton').onclick=()=>run(async()=>{
+ if(confirm(t('confirmLegacy'))&&confirm(t('confirmFirst')))await task({operation:'ubi-rebuild'});
+});
+el('backupButton').onclick=()=>run(async()=>{
+ const v=targets[Number(el('backupTarget').value)];if(!v)throw new Error(t('failed'));
+ const s=await task({operation:'backup',kind:v.kind,target:v.name});
+ text('state',t('downloadPhase'));
+ const parts=[];const total=s.download_size;const segment=4*1024*1024;
+ for(let offset=0;offset<total;offset+=segment){
+  const length=Math.min(segment,total-offset);
+  parts.push(await transfer('/api/download/'+s.download_id+'/'+offset+'/'+length,null,'blob',offset,total));
+ }
+ const blob=new Blob(parts,{type:'application/octet-stream'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=v.name+(v.kind==='mtd'?'-main':'')+'.bin';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+});
+el('envButton').onclick=()=>run(()=>task({operation:'env-set',name:el('envName').value,value:el('envValue').value}));
+el('envName').onchange=async()=>{try{const env=await request('/api/env');if(Object.hasOwn(env,el('envName').value))el('envValue').value=env[el('envName').value]}catch(e){}};
+el('commandButton').onclick=()=>run(()=>task({operation:'command',command:el('command').value}));
+let scrubArmed=false,scrubTimer=null;
+el('scrubButton').onclick=()=>{
+ if(!scrubArmed){
+  scrubArmed=true;alert(t('scrubConfirm1'));el('scrubButton').textContent=t('scrubConfirm2');
+  scrubTimer=setTimeout(()=>{scrubArmed=false;el('scrubButton').textContent=t('clearBadBlocks')},5000);
+  return;
+ }
+ clearTimeout(scrubTimer);scrubArmed=false;el('scrubButton').textContent=t('clearBadBlocks');
+ run(async()=>task({operation:'nand-scrub'}));
+};
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>run(async()=>{rebooting=true;await task({operation:b.dataset.action})}));
+async function monitor(){
+ if(rebooting)return;
+ if(!localBusy){try{status(await request(selectedTab==='advanced'?'/api/task':'/api/v1/status'))}catch(e){remoteBusy=true;connected(false);text('state',t('waiting'));controls()}}
+ setTimeout(monitor,1500);
+}
+applyLanguage();updateHeading();connected(false);controls();refresh().then(()=>monitor()).catch(e=>{text('output',e.message);monitor()});
+</script></body></html>

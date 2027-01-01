@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0+
+#include <dt-bindings/gpio/gpio.h>
+/ {
+	chosen {
+		graphite,recovery-eth = "airoha-gdm4";
+	};
+};
+&en7581_pinctrl {
+	graphite_recovery_mdio: recovery-mdio-pins {
+		mux {
+			function = "mdio";
+			groups = "mdio";
+		};
+	};
+};
+&mdio {
+	pinctrl-names = "default";
+	pinctrl-0 = <&graphite_recovery_mdio>;
+	graphite_en8811: ethernet-phy@f {
+		compatible = "ethernet-phy-id03a2.a411";
+		reg = <0xf>;
+		reset-gpios = <&en7581_pinctrl 31 GPIO_ACTIVE_LOW>;
+		reset-assert-us = <10000>;
+		reset-deassert-us = <20000>;
+		airoha,graphite-recovery-firmware;
+	};
+};
+&gdm4 {
+	status = "okay";
+	phy-handle = <&graphite_en8811>;
+	phy-mode = "2500base-x";
+};

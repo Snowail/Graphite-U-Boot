@@ -1,0 +1,10 @@
+# SPDX-License-Identifier:	GPL-2.0
+
+obj-y	+= cpu.o
+obj-$(CONFIG_AIROHA_HTTP_RECOVERY) += recovery-button.o
+
+obj-$(CONFIG_TARGET_EN7523) += en7523/
+obj-$(CONFIG_TARGET_AN7581) += an7581/
+obj-$(CONFIG_TARGET_AN7583) += an7583/
+
+obj-$(CONFIG_AIROHA_PONWRT_OC_PROFILE) += ponwrt-profile.o graphite-durable.o

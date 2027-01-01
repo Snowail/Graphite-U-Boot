@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: GPL-2.0+
+/ {
+	chosen {
+		graphite,recovery-eth = "airoha-gdm3";
+	};
+};
+&an7583_pinctrl {
+	graphite_recovery_mdio: recovery-mdio-pins {
+		mux {
+			function = "mdio";
+			groups = "mdio";
+		};
+	};
+};
+&mdio_0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&graphite_recovery_mdio>;
+};
+&gdm3 {
+	status = "okay";
+	phy-mode = "2500base-x";
+	phy-handle = <&graphite_lan1_phy>;
+};
